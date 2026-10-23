@@ -1,4 +1,4 @@
-package com.github.tink_api_with_charts.component;
+package com.github.tink_api_with_charts.component.instrument;
 
 import lombok.SneakyThrows;
 import org.springframework.stereotype.Component;

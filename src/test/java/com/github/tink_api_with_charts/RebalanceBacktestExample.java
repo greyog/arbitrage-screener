@@ -38,7 +38,7 @@ public class RebalanceBacktestExample {
     // ⚙️ ВХОДЯЩИЕ ПАРАМЕТРЫ АЛГОРИТМА
     private static final double INITIAL_CAPITAL = 1_000_000.0; // Стартовая сумма
     private static final double TARGET_ALLOCATION = 0.50;      // Целевая доля акций (50%)
-    private static final double REBALANCE_THRESHOLD = 0.0005;    // Порог срабатывания (±1%)
+    private static final double REBALANCE_THRESHOLD = 0.01;    // Порог срабатывания (±1%)
 
     public static void main(String[] args) {
         var configuration = ConnectorConfiguration.loadPropertiesFromFile("config/application.yml");
@@ -50,8 +50,8 @@ public class RebalanceBacktestExample {
                     CandleStrategyBacktestConfiguration.builder()
                             .setInstrumentId("87db07bc-0e02-4e29-90bb-05e8ef791d7b")
                             .setCandleInterval(CandleInterval.CANDLE_INTERVAL_1_MIN)
-                            .setFrom(LocalDate.of(2024, 1, 1))
-                            .setTo(LocalDate.of(2026, 6, 23))
+                            .setFrom(LocalDate.of(2026, 1, 1))
+                            .setTo(LocalDate.of(2026, 10, 10))
                             .setTradeExecutionModel(new TradeOnCurrentCloseModel())
                             .setTradeFeeModel(new org.ta4j.core.analysis.cost.LinearTransactionCostModel(0.0)) // 0.1% комиссия
                             .setExecutorService(executorService)

@@ -1,4 +1,4 @@
-package com.github.tink_api_with_charts;
+package com.github.tink_api_with_charts.backtest;
 
 import org.slf4j.Logger;
 import org.ta4j.core.AnalysisCriterion;

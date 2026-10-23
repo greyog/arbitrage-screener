@@ -5,6 +5,7 @@ import com.github.tink_api_with_charts.event.ConnectionRestoredEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
+import ru.tinkoff.piapi.contract.v1.OrderDirection;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -125,7 +126,9 @@ public class BalancerService {
                 lastQtyToBuyAtLowerAlloc.set(qtyToBuyAtLowerAlloc);
                 updateCount++;
             }
-            if (updateCount > 0) {
+            long activeLimitBuyOrdersCount = tradeExecutionManager.getActiveLimitOrdersCount(OrderDirection.ORDER_DIRECTION_BUY);
+            long activeLimitSellOrdersCount = tradeExecutionManager.getActiveLimitOrdersCount(OrderDirection.ORDER_DIRECTION_SELL);
+            if (updateCount > 0 || activeLimitBuyOrdersCount != 1 || activeLimitSellOrdersCount != 1) {
                 log.info("Trigger: {}. \tPrice {}, \t, Share Qty {}, \tPortfolio Value {}, \tCurrent alloc {}, \tsharePriceAtUpperAlloc {}, \tqtyToSellAtUpperAlloc {}, \tsharePriceAtLowerAlloc {}, \tqtyToBuyAtLowerAlloc {}",
                         trigger,
                         shareBidPrice,

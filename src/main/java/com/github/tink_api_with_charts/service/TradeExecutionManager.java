@@ -185,7 +185,7 @@ public class TradeExecutionManager {
             return false;
         }
         // Проверка блокировки
-        if (!checkActiveLimitOrders(instrumentUid)) {
+        if (hasBothActiveLimitOrders()) {
             log.warn("MarketBuyOrder Instrument {} is locked due to active limit orders", instrumentUid);
             return false;
         }
@@ -216,7 +216,7 @@ public class TradeExecutionManager {
             return false;
         }
         // Проверка блокировки
-        if (!checkActiveLimitOrders(instrumentUid)) {
+        if (hasBothActiveLimitOrders()) {
             log.warn("MarketSellOrder Instrument {} is locked due to active limit orders", instrumentUid);
             return false;
         }
@@ -244,13 +244,15 @@ public class TradeExecutionManager {
             return;
         }
         if (globalLock.get()) {
+//            globalLock.compareAndSet(false, true)
             log.warn("BalancerLimitOrders Cannot submit order: waiting for position info for instrument {}", instrumentUid);
             return;
         }
-//        if (!checkInstrumentLock(instrumentUid)) {
-//            log.warn("BalancerLimitOrders Instrument {} is locked due to pending order", instrumentUid);
-//            return;
-//        }
+        if (!checkInstrumentLock(instrumentUid)) {
+            log.warn("BalancerLimitOrders Instrument {} is locked. Rejected order BUY price {}, qty {}, SELL price {}, qty {}",
+                    instrumentUid, priceBuy, qtyBuy, priceSell, qtySell);
+            return;
+        }
         try {
             tradeExecutionService.cancelOpenedOrdersForInstrument(instrumentUid);
 
@@ -268,7 +270,7 @@ public class TradeExecutionManager {
             }
             sellOrder.setTradeIntentId(sellTradeIntentId);
         } finally {
-//            instrumentLocks.get(instrumentUid).set(false);
+            instrumentLocks.get(instrumentUid).set(false);
         }
     }
 
@@ -301,21 +303,22 @@ public class TradeExecutionManager {
         return true;
     }
 
-    private boolean checkActiveLimitOrders(String instrumentUid) {
+    public boolean hasBothActiveLimitOrders() {
+        long activeLimitBuyOrdersCount = getActiveLimitOrdersCount(OrderDirection.ORDER_DIRECTION_BUY);
+        long activeLimitSellOrdersCount = getActiveLimitOrdersCount(OrderDirection.ORDER_DIRECTION_SELL);
+        if (activeLimitBuyOrdersCount > 0 && activeLimitSellOrdersCount > 0) {
+            return true;
+        }
+        return false;
+    }
+
+    public long getActiveLimitOrdersCount(OrderDirection orderDirectionBuy) {
         long activeLimitBuyOrdersCount = activeOrders.values().stream()
                 .filter(orderExecutionState -> !orderExecutionState.isMarketOrder())
                 .filter(orderExecutionState -> !orderExecutionState.isTerminalStatus())
-                .filter(orderExecutionState -> orderExecutionState.getDirection().equals(OrderDirection.ORDER_DIRECTION_BUY))
+                .filter(orderExecutionState -> orderExecutionState.getDirection().equals(orderDirectionBuy))
                 .count();
-        long activeLimitSellOrdersCount = activeOrders.values().stream()
-                .filter(orderExecutionState -> !orderExecutionState.isMarketOrder())
-                .filter(orderExecutionState -> !orderExecutionState.isTerminalStatus())
-                .filter(orderExecutionState -> orderExecutionState.getDirection().equals(OrderDirection.ORDER_DIRECTION_SELL))
-                .count();
-        if (activeLimitBuyOrdersCount > 0 && activeLimitSellOrdersCount > 0) {
-            return false;
-        }
-        return true;
+        return activeLimitBuyOrdersCount;
     }
 
     private boolean isTradingTime() {

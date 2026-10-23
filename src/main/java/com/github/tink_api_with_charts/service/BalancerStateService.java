@@ -107,19 +107,19 @@ public class BalancerStateService {
     public void updateFromPositionMonitor(Optional<BigDecimal> newCashValue, Optional<Long> newShareQty, Optional<Long> newCashEtfQty) {
         AtomicInteger updatesCount = new AtomicInteger();
         newCashValue
-                .filter(newValue -> !Objects.equals(cashValue.get(), newValue) )
+                .filter(newValue -> newValue.compareTo(cashValue.get()) != 0)
                 .ifPresent(newValue -> {
                     cashValue.set(newValue);
-                    updatesCount.getAndIncrement();
+//                    updatesCount.getAndIncrement();  // todo update cash position from trades
                 });
         newShareQty
-                .filter(newValue -> !Objects.equals(shareQty.get(), newValue) )
+                .filter(newValue -> newValue.compareTo(shareQty.get()) != 0)
                 .ifPresent(newValue -> {
                     shareQty.set(newValue);
                     updatesCount.getAndIncrement();
                 });
         newCashEtfQty
-                .filter(newValue -> !Objects.equals(cashEtfQty.get(), newValue) )
+                .filter(newValue -> newValue.compareTo(cashEtfQty.get()) != 0)
                 .ifPresent(newValue -> {
                     cashEtfQty.set(newValue);
                     updatesCount.getAndIncrement();

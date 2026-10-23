@@ -1,4 +1,4 @@
-package com.github.tink_api_with_charts;
+package com.github.tink_api_with_charts.backtest;
 
 import com.github.tink_api_with_charts.component.DividendsComponent;
 import org.jfree.chart.ChartFactory;

@@ -1,4 +1,4 @@
-package com.github.tink_api_with_charts.component;
+package com.github.tink_api_with_charts.component.instrument;
 
 import lombok.SneakyThrows;
 import org.springframework.stereotype.Component;
@@ -37,10 +37,10 @@ public class FindInstrumentFutures {
     public void printTradableApiInstruments() {
         FuturesResponse futures = instrumentsService.getStub().futures(InstrumentsRequest.newBuilder().build());
         futures.getInstrumentsList().stream()
-                .filter(future -> "4effa274-4e8f-422c-93ff-04aa34fe8e39".equals(future.getUid()))
-//                .filter(Future::getApiTradeAvailableFlag)
-//                .filter(future -> SecurityTradingStatus.SECURITY_TRADING_STATUS_NORMAL_TRADING.equals(future.getTradingStatus()))
-//                .filter(future -> "TYPE_".equals(future.getAssetType()))
+//                .filter(future -> "4effa274-4e8f-422c-93ff-04aa34fe8e39".equals(future.getUid()))
+                .filter(Future::getApiTradeAvailableFlag)
+                .filter(future -> SecurityTradingStatus.SECURITY_TRADING_STATUS_NORMAL_TRADING.equals(future.getTradingStatus()))
+                .filter(future -> "TYPE_".equals(future.getAssetType()))
                 .sorted(Comparator.comparing(Future::getTicker))
 //                .limit(1)
                 .forEach(instrument -> System.out.println(
