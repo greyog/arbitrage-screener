@@ -1,6 +1,9 @@
+server:
+  port: 8080
+
 spring:
   application:
-    name: tink-api-with-charts
+    name: arbitrage-screener
   datasource:
     url: jdbc:sqlite:spread_history.db
     driver-class-name: org.sqlite.JDBC
@@ -9,11 +12,6 @@ spring:
       hibernate:
         ddl-auto: update
       show-sql: true
-
-#logging:
-#  level:
-#    com.github.tink_api_with_charts: DEBUG
-#    ru.ttech.piapi: INFO
 
 invest:
   connector:
@@ -38,17 +36,176 @@ trading:
     rebalanceThreshold: 0.01
     shareUid: "87db07bc-0e02-4e29-90bb-05e8ef791d7b" # T
     cashEtfUid: "498ec3ff-ef27-4729-9703-a5aac48d5789" # TMON
-  bot:
+  screener:
     lots: 2
     balance: 1_000_000
-    # Конфигурация списка пар инструментов (новый формат)
-    # Пример для нескольких пар:
+    ticker-param:
+      - ticker: VKCO
+        dividend: 100
+        dividend-date:
     pairs:
-      - name: "SBER-SBERF"
-        shareUid: "e6123145-9665-43e0-8413-cd61b8aa9b13"
-        futureUid: "9e9c5921-43ac-47a8-b537-ccf32ebc6da3"
-        futureLot: 1
-      - name: "GAZP-GAZPF"
-        shareUid: "962e2a95-02a9-4171-abd7-aa198dbe643a"
-        futureUid: "82b34e5c-30c3-4be2-ba9d-5ba3b37ca99b"
-        futureLot: 1
+      - AFLT-AFH7
+      - AFLT-AFZ6
+      - AFKS-AKH7
+      - AFKS-AKZ6
+      - ALRS-ALH7
+      - ALRS-ALZ6
+#      - AMD-AMDperpA
+#      - APP-APPperpA
+      - ASTR-ASZ6
+      - BABA-BBH7
+      - BABA-BBZ6
+      - BIDU-BDH7
+      - BIDU-BDZ6
+      - BANE-BNH7
+      - BANE-BNZ6
+      - BSPB-BSH7
+#      - BSX-BSXperpA
+      - BSPB-BSZ6
+      - CHMF-CKH7
+      - CHMF-CKZ6
+#      - CMG-CMGperpA
+      - CBOM-CMH7
+      - CBOM-CMZ6
+#      - COHR-COHRperpA
+#      - COIN-COINperpA
+#      - CRWD-CRWDperpA
+#      - CVNA-CVNAperpA
+#      - DASH-DASHperpA
+      - DOMRF-DRH7
+      - DOMRF-DRZ6
+      - ENPG-EAH7
+      - ENPG-EAZ6
+      - FESH-FEH7
+      - FESH-FEZ6
+      - FLOT-FLH7
+      - FLOT-FLZ6
+      - FEES-FSH7
+      - FEES-FSZ6
+#      - GAZP-GAZPF
+      - GMKN-GKH7
+      - GMKN-GKZ6
+      - GAZP-GZH7
+      - GAZP-GZM7
+      - GAZP-GZU7
+      - GAZP-GZZ6
+      - HEAD-HDH7
+      - HEAD-HDZ6
+#      - HOOD-HOODperpA
+#      - HYDR-HYH7
+#      - HYDR-HYZ6
+#      - IRAO-IRH7
+#      - IRAO-IRZ6
+#      - ABIO-ISH7
+#      - ABIO-ISZ6
+#      - IVAT-IVH7
+#      - IVAT-IVZ6
+#      - KMAZ-KMH7
+#      - KMAZ-KMZ6
+#      - LEAS-LEZ6
+#      - LITE-LITEperpA
+#      - LKOH-LKH7
+#      - LKOH-LKM7
+#      - LKOH-LKU7
+#      - LKOH-LKZ6
+#      - LENT-LNH7
+#      - LENT-LNZ6
+#      - LULU-LULUperpA
+      - MTLR-MCH7
+#      - MTLR-MCZ6
+#      - MDMG-MDH7
+#      - MDMG-MDZ6
+#      - MOEX-MEH7
+#      - MOEX-MEZ6
+#      - MAGN-MGH7
+#      - MAGN-MGZ6
+#      - MGNT-MNH7
+#      - MGNT-MNZ6
+#      - MTSS-MTH7
+#      - MTSS-MTZ6
+#      - MVID-MVH7
+#      - MVID-MVZ6
+#      - BELU-NBZ6
+#      - NFLX-NFLXperpA
+#      - NLMK-NMH7
+#      - NLMK-NMZ6
+#      - NVTK-NVH7
+#      - NVTK-NVZ6
+      - OZON-ONH7
+#      - OZON-ONZ6
+#      - PANW-PANWperpA
+      - PHOR-PHH7
+#      - PHOR-PHZ6
+#      - POSI-PSH7
+#      - POSI-PSZ6
+#      - PLZL-PXH7
+#      - PLZL-PXZ6
+#      - RASP-RAH7
+#      - RASP-RAZ6
+#      - RENI-RDH7
+#      - RENI-RDZ6
+#      - RUAL-RLH7
+#      - RUAL-RLZ6
+#      - ROSN-RNH7
+#      - ROSN-RNM7
+#      - ROSN-RNU7
+#      - ROSN-RNZ6
+#      - RTKMP-RQH7
+#      - RTKMP-RQZ6
+#      - RTKM-RTH7
+#      - RTKM-RTZ6
+      - RNFT-RUH7
+#      - RNFT-RUZ6
+#      - SOFL-S0H7
+#      - SOFL-S0Z6
+#      - SBER-SBERF
+#      - SVCB-SCH7
+#      - SVCB-SCZ6
+#      - SNGSP-SGH7
+#      - SNGSP-SGZ6
+#      - SFIN-SHH7
+#      - SFIN-SHZ6
+#      - SNGS-SNH7
+#      - SNGS-SNZ6
+#      - SIBN-SOH7
+#      - SIBN-SOZ6
+#      - SBERP-SPH7
+#      - SBERP-SPM7
+#      - SBERP-SPU7
+#      - SBERP-SPZ6
+#      - SBER-SRH7
+#      - SBER-SRM7
+#      - SBER-SRU7
+#      - SBER-SRZ6
+#      - SMLT-SSH7
+#      - SMLT-SSZ6
+#      - SGZH-SZH7
+#      - SGZH-SZZ6
+#      - T-TBH7
+#      - T-TBH7
+#      - T-TBZ6
+#      - T-TBZ6
+#      - 700-TCH7
+#      - 700-TCZ6
+#      - TRNFP-TNH7
+#      - TRNFP-TNZ6
+#      - TATNP-TPH7
+#      - TATNP-TPZ6
+#      - TSLA-TSLAperpA
+#      - TATN-TTH7
+#      - TATN-TTZ6
+#      - UBER-UBERperpA
+#      - UPRO-UNH7
+#      - UPRO-UNZ6
+      - VTBR-VBH7
+      - VTBR-VBZ6
+      - VKCO-VKH7
+#      - VKCO-VKZ6
+#      - WUSH-WUH7
+#      - WUSH-WUZ6
+#      - X5-X5H7
+#      - X5-X5Z6
+#      - 1810-XIH7
+#      - 1810-XIZ6
+      - YDEX-YDH7
+      - YDEX-YDZ6

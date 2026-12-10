@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Скринер спредов акция-фьючерс</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; margin: 16px; }
+        h3 { margin: 0 0 6px 0; }
+        .updated { font-size: 12px; color: #666; margin-bottom: 10px; }
+        .table-wrap { overflow: auto; border: 1px solid #ddd; }
+        table { border-collapse: collapse; width: 100%; font-size: 13px; }
+        th, td { border: 1px solid #e0e0e0; padding: 5px 9px; text-align: right; white-space: nowrap; }
+        th { background: #f5f5f5; cursor: pointer; user-select: none; position: sticky; top: 0; }
+        th.sort-asc::after { content: " ▲"; color: #2a6; }
+        th.sort-desc::after { content: " ▼"; color: #d33; }
+        td.num { font-variant-numeric: tabular-nums; }
+        td.share { text-align: left; font-weight: 600; }
+        td.chart-link { text-align: center; }
+        td.chart-link a { text-decoration: none; font-size: 14px; }
+        .div-in { width: 90px; text-align: right; padding: 2px 4px; }
+        .empty { color: #999; padding: 18px; text-align: center; }
+        tr:hover td { background: #fafafa; }
+        td.flash { animation: flashCell 3s ease; }
+        @keyframes flashCell {
+            0%   { background-color: #fff3a8; }
+            100% { background-color: transparent; }
+        }
+    </style>
+</head>
+<body>
+<h3>Скринер арбитражных пар акция-фьючерс</h3>
+<div class="updated">Обновлено: <span id="lastUpdated" th:text="${lastUpdatedStr}">-</span>
+    (автообновление каждые 5 сек)</div>
+
+<div class="table-wrap">
+    <table id="spreadTable">
+        <thead>
+        <tr>
+            <th>Спред</th>
+            <th data-sort="shareTicker" data-type="string">Акция</th>
+            <th data-sort="shareLot" data-type="number">Лот акции</th>
+            <th data-sort="futureTicker" data-type="string">Фьючерс</th>
+            <th data-sort="futureLot" data-type="number">Лот фьючерса</th>
+            <th data-sort="shareLotPerFuture" data-type="number">Лотов акции/фьюч</th>
+            <th data-sort="futureMargin" data-type="number">Гарантийное об.</th>
+            <th data-sort="shareAsk" data-type="number">Цена акции (Ask)</th>
+            <th data-sort="shareValuePerFuture" data-type="number">Стоимость акций/фьюч</th>
+            <th data-sort="futureBid" data-type="number">Цена фьючерса (Bid)</th>
+            <th data-sort="profitFactorToExpire" data-type="number">Прибыль к экспир.</th>
+            <th data-sort="daysToExpiration" data-type="number">Дней до экспир.</th>
+            <th data-sort="dividendCalcGross" data-type="number">Дивиденд расчётный</th>
+            <th data-sort="dividendCalcNet" data-type="number">Дивиденд расч. минус НДФЛ</th>
+            <th data-sort="dividend" data-type="number">Дивиденд (ручной)</th>
+            <th data-sort="profitFactorWithDividend" data-type="number">Прибыль к экспир. с учётом дивиденда</th>
+        </tr>
+        </thead>
+        <tbody id="spreadBody">
+        <tr th:if="${spreads.isEmpty()}">
+            <td colspan="16" class="empty">Нет данных. Ожидание получения котировок...</td>
+        </tr>
+        <tr th:each="s : ${spreads}" th:attr="data-ticker=${s.shareTicker}">
+            <td class="chart-link"><a th:href="@{/spread/{t}(t=${s.shareTicker})}" title="График спреда">📈</a></td>
+            <td class="share" th:text="${s.shareTicker}"></td>
+            <td class="num" th:text="${s.shareLot}"></td>
+            <td th:text="${s.futureTicker}"></td>
+            <td class="num" th:text="${s.futureLot}"></td>
+            <td class="num" th:text="${s.shareLotPerFuture}"></td>
+            <td class="num" th:text="${s.futureMargin}"></td>
+            <td class="num" th:text="${s.shareAsk}"></td>
+            <td class="num" th:text="${s.shareValuePerFuture}"></td>
+            <td class="num" th:text="${s.futureBid}"></td>
+            <td class="num" th:text="${s.profitFactorToExpire}"></td>
+            <td class="num" th:text="${s.daysToExpiration}"></td>
+            <td class="num" th:text="${s.dividendCalcGross}"></td>
+            <td class="num" th:text="${s.dividendCalcNet}"></td>
+            <td class="num">
+                <input class="div-in" type="number" step="0.01"
+                       th:attr="data-ticker=${s.shareTicker},value=${s.dividend != null ? s.dividend : ''}">
+            </td>
+            <td class="num" th:text="${s.profitFactorWithDividend}"></td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+
+<script th:src="@{/js/spreads.js}"></script>
+</body>
+</html>

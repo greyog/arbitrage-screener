@@ -1,29 +1,37 @@
 package com.github.tink_api_with_charts.component;
 
+import com.github.tink_api_with_charts.screener.component.DividendsComponent;
 import com.github.tink_api_with_charts.utils.NumberUtils;
 import org.junit.jupiter.api.Test;
 import ru.tinkoff.piapi.contract.v1.GetDividendsResponse;
 import ru.ttech.piapi.core.connector.ConnectorConfiguration;
 import ru.ttech.piapi.core.connector.ServiceStubFactory;
+import ru.ttech.piapi.core.connector.resilience.ResilienceConfiguration;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
 
 class GetDividendsTest {
 
-    public static final LocalDate DATE_FROM = LocalDate.of(2025, 1, 1);
-    public static final LocalDate DATE_TO = LocalDate.of(2026, 6, 23);
-    private static final String INSTRUMENT_UID_A = "87db07bc-0e02-4e29-90bb-05e8ef791d7b"; // ваш uid
+    public static final LocalDate DATE_FROM = LocalDate.now();
+    public static final LocalDate DATE_TO = LocalDate.now().plusMonths(6);
+//    private static final String INSTRUMENT_UID_A = "87db07bc-0e02-4e29-90bb-05e8ef791d7b"; // ваш uid
+    private static final String INSTRUMENT_UID_A = "fd417230-19cf-4e7b-9623-f7c9ca18ec6b"; // ROSN
 
     @Test
     void getDividends() {
         ConnectorConfiguration config = ConnectorConfiguration.loadPropertiesFromFile("config/application.yml");
         ServiceStubFactory serviceStubFactory = ServiceStubFactory.create(config);
-        DividendsComponent dividendsComponent = new DividendsComponent(serviceStubFactory);
+        ScheduledExecutorService scheduledExecutor = Executors.newSingleThreadScheduledExecutor();
+        ResilienceConfiguration resilienceConfiguration = ResilienceConfiguration.builder(scheduledExecutor, config).build();
+        DividendsComponent dividendsComponent = new DividendsComponent(serviceStubFactory, resilienceConfiguration);
         GetDividendsResponse dividends = dividendsComponent.getDividends(INSTRUMENT_UID_A, DATE_FROM, DATE_TO);
+        System.out.println("raw dividends = " + dividends);
         Map<LocalDate, BigDecimal> dateToDividend = new HashMap<>();
         dividends.getDividendsList().forEach(dividend -> {
             BigDecimal net = NumberUtils.moneyValueBigDecimal(dividend.getDividendNet());

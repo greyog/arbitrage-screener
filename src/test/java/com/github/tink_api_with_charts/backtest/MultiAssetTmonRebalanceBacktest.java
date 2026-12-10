@@ -1,6 +1,6 @@
 package com.github.tink_api_with_charts.backtest;
 
-import com.github.tink_api_with_charts.component.DividendsComponent;
+import com.github.tink_api_with_charts.screener.component.DividendsComponent;
 import org.jfree.chart.ChartFactory;
 import org.jfree.chart.ChartPanel;
 import org.jfree.chart.ChartUtils;
@@ -30,6 +30,7 @@ import java.awt.font.FontRenderContext;
 import java.awt.font.TextLayout;
 import java.awt.geom.AffineTransform;
 import java.io.File;
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
@@ -76,7 +77,7 @@ public class MultiAssetTmonRebalanceBacktest {
             List<Bar> alignedBarsA = new ArrayList<>();
             List<Bar> alignedBarsB = new ArrayList<>();
             alignBarSeries(seriesA, seriesB, alignedBarsA, alignedBarsB);
-            Map<LocalDate, Double> dateToDividendsMap = dividendsComponent.getDateToDividendsMap(INSTRUMENT_UID_A, DATE_FROM, DATE_TO);
+            Map<LocalDate, BigDecimal> dateToDividendsMap = dividendsComponent.getDateToDividendsMap(INSTRUMENT_UID_A, DATE_FROM, DATE_TO);
 
 //            visualizeTwoAssetPrices(alignedBarsA, alignedBarsB);
             // 🔍 Запуск многоактивного симулятора
@@ -137,7 +138,7 @@ public class MultiAssetTmonRebalanceBacktest {
         return seriesA;
     }
 
-    private static void simulateMultiAssetPortfolio(List<Bar> barsA, List<Bar> barsB, Map<LocalDate, Double> dateToDividendsMap) {
+    private static void simulateMultiAssetPortfolio(List<Bar> barsA, List<Bar> barsB, Map<LocalDate, BigDecimal> dateToDividendsMap) {
         double cash = INITIAL_CAPITAL;
         int sharesA = 0, sharesB = 0;
 
@@ -161,10 +162,11 @@ public class MultiAssetTmonRebalanceBacktest {
 
             StringBuilder tradeBuilder = new StringBuilder();
             cash += Optional.ofNullable(dateToDividendsMap.remove(barDate))
-                    .map(aDouble -> {
+                    .map(bigDecimal -> {
                         tradeBuilder.append("DIVS");
-                        return aDouble;
+                        return bigDecimal;
                     })
+                    .map(BigDecimal::doubleValue)
                     .orElse(0.0); // Добавляем дивиденды, если была выплата
 
             double valA = sharesA * priceA;

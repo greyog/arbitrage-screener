@@ -1,10 +1,12 @@
 package com.github.tink_api_with_charts.entity;
 
+import lombok.Getter;
 import ru.tinkoff.piapi.contract.v1.InstrumentType;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.Instant;
 import java.util.concurrent.atomic.AtomicLong;
-import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * Состояние одной пары инструментов
@@ -12,39 +14,97 @@ import java.util.concurrent.atomic.AtomicReference;
 public class PairState {
 
     // Цены и объёмы по акции
-    private final AtomicReference<BigDecimal> shareBid = new AtomicReference<>(BigDecimal.ZERO);
-    private final AtomicReference<BigDecimal> shareAsk = new AtomicReference<>(BigDecimal.ZERO);
+    @Getter
+    private BigDecimal shareBid = BigDecimal.ZERO;
+    @Getter
+    private BigDecimal shareAsk = BigDecimal.ZERO;
+    @Getter
     private final AtomicLong shareBidQty = new AtomicLong();
+    @Getter
     private final AtomicLong shareAskQty = new AtomicLong();
 
     // Цены и объёмы по фьючерсу
-    private final AtomicReference<BigDecimal> futureBid = new AtomicReference<>(BigDecimal.ZERO);
-    private final AtomicReference<BigDecimal> futureAsk = new AtomicReference<>(BigDecimal.ZERO);
+    @Getter
+    private BigDecimal futureBid = BigDecimal.ZERO;
+    @Getter
+    private BigDecimal futureAsk = BigDecimal.ZERO;
+    @Getter
     private final AtomicLong futureBidQty = new AtomicLong();
+    @Getter
     private final AtomicLong futureAskQty = new AtomicLong();
 
     // Флаги наличия данных
     private volatile boolean hasShareData = false;
     private volatile boolean hasFutureData = false;
 
+    @Getter
+    private final String pairName;
+    @Getter
+    private final String futureTicker;
+    @Getter
+    private final String futureUid;
+    @Getter
+    private final Instant futureExpirationTimestamp;
+    @Getter
+    private final BigDecimal futureLot;
+    @Getter
+    private final BigDecimal futureMargin;
+    @Getter
+    private final String shareTicker;
+    @Getter
+    private final String shareUid;
+    @Getter
+    private final BigDecimal shareLot;
+    @Getter
+    private final BigDecimal shareLotPerFuture;
+
+    public PairState(String pairName, String futureTicker, String futureUid, Instant futureExpirationTimestamp, BigDecimal futureLot, BigDecimal futureMargin, String shareTicker, String shareUid, BigDecimal shareLot) {
+        this.pairName = pairName;
+        this.futureTicker = futureTicker;
+        this.futureUid = futureUid;
+        this.futureExpirationTimestamp = futureExpirationTimestamp;
+        this.futureLot = futureLot;
+        this.futureMargin = futureMargin;
+        this.shareTicker = shareTicker;
+        this.shareUid = shareUid;
+        this.shareLot = shareLot;
+        this.shareLotPerFuture = futureLot.divide(shareLot, 1, RoundingMode.HALF_UP);
+    }
+
     /**
      * Обновление состояния по данным стакана
+     *
+     * @return
      */
-    public synchronized void update(InstrumentType instrumentType, BigDecimal bidPrice, BigDecimal askPrice,
-                                    long bidQty, long askQty) {
+    public synchronized boolean update(InstrumentType instrumentType, BigDecimal bidPrice, BigDecimal askPrice,
+                                       long bidQty, long askQty) {
+        boolean updated = false;
         if (instrumentType.equals(InstrumentType.INSTRUMENT_TYPE_FUTURES)) {
-            futureBid.set(bidPrice);
-            futureAsk.set(askPrice);
+            if (futureBid.compareTo(bidPrice) != 0) {
+                futureBid = bidPrice;
+                updated = true;
+            }
+            if (futureAsk.compareTo(askPrice) != 0) {
+                futureAsk = askPrice;
+                updated = true;
+            }
             futureBidQty.set(bidQty);
             futureAskQty.set(askQty);
             hasFutureData = true;
         } else {
-            shareBid.set(bidPrice);
-            shareAsk.set(askPrice);
+            if (shareBid.compareTo(bidPrice) != 0) {
+                shareBid = bidPrice;
+                updated = true;
+            }
+            if (shareAsk.compareTo(askPrice) != 0) {
+                shareAsk = askPrice;
+                updated = true;
+            }
             shareBidQty.set(bidQty);
             shareAskQty.set(askQty);
             hasShareData = true;
         }
+        return updated;
     }
 
     /**
@@ -52,38 +112,6 @@ public class PairState {
      */
     public boolean hasBothInstruments() {
         return hasShareData && hasFutureData;
-    }
-
-    public BigDecimal getShareBid() {
-        return shareBid.get();
-    }
-
-    public BigDecimal getShareAsk() {
-        return shareAsk.get();
-    }
-
-    public Long getShareBidQty() {
-        return shareBidQty.get();
-    }
-
-    public Long getShareAskQty() {
-        return shareAskQty.get();
-    }
-
-    public BigDecimal getFutureBid() {
-        return futureBid.get();
-    }
-
-    public BigDecimal getFutureAsk() {
-        return futureAsk.get();
-    }
-
-    public Long getFutureBidQty() {
-        return futureBidQty.get();
-    }
-
-    public Long getFutureAskQty() {
-        return futureAskQty.get();
     }
 
 }

@@ -3,7 +3,6 @@ package com.github.tink_api_with_charts.component;
 import com.github.tink_api_with_charts.cinfiguration.BalancerProperties;
 import com.github.tink_api_with_charts.service.BalancerStateService;
 import jakarta.annotation.PostConstruct;
-import org.springframework.stereotype.Component;
 import ru.tinkoff.piapi.contract.v1.Order;
 import ru.tinkoff.piapi.contract.v1.OrderBook;
 import ru.tinkoff.piapi.contract.v1.OrderBookType;
@@ -18,7 +17,7 @@ import java.time.ZoneId;
 import java.util.HashSet;
 import java.util.Set;
 
-@Component
+//@Component
 public class BalancerOrderBookMonitor {
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(BalancerOrderBookMonitor.class);

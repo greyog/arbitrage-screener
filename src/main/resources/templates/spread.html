@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Спред по паре</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; margin: 16px; }
+        a.back { font-size: 13px; color: #2a6; text-decoration: none; }
+        a.back:hover { text-decoration: underline; }
+        h3 { margin: 8px 0 4px 0; }
+        .meta { font-size: 13px; color: #444; margin-bottom: 10px; }
+        .meta b { font-weight: 600; }
+        .chart-wrap { position: relative; height: 500px; border: 1px solid #ddd; }
+        .empty { color: #999; padding: 18px; }
+    </style>
+    <script th:src="|https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js|"></script>
+</head>
+<body>
+<a class="back" th:href="@{/spreads}">← Назад к списку спредов</a>
+
+<h3 th:text="'Спред: ' + ${pair.shareTicker} + ' / ' + ${pair.futureTicker}">Спред</h3>
+<div class="meta">
+    Акция: <b th:text="${pair.shareTicker}"></b> (UID <b th:text="${pair.shareUid}"></b>),
+    лот акции: <b th:text="${pair.shareLot}"></b><br>
+    Фьючерс: <b th:text="${pair.futureTicker}"></b> (UID <b th:text="${pair.futureUid}"></b>),
+    лот фьючерса (акций на 1 фьючерс): <b th:text="${pair.futureLot}"></b><br>
+    Таймфрейм: <b>1 минута</b>
+</div>
+
+<div class="chart-wrap">
+    <canvas id="spreadChart"></canvas>
+</div>
+<div id="chartMsg" class="empty" style="display:none;"></div>
+
+<script>
+    const dataUrl = /*[[@{/spread/{t}/data(t=${pair.shareTicker})}]]*/ '';
+    const msgEl = document.getElementById('chartMsg');
+    fetch(dataUrl)
+        .then(r => r.json())
+        .then(d => {
+            if (!d.labels || d.labels.length === 0) {
+                msgEl.style.display = '';
+                msgEl.textContent = 'Нет данных для графика';
+                return;
+            }
+            const ctx = document.getElementById('spreadChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: d.labels,
+                    datasets: [
+                        {label: 'Спред', data: d.spread, borderColor: '#1f77b4',
+                         backgroundColor: 'rgba(31,119,180,0.15)', yAxisID: 'y', pointRadius: 0, borderWidth: 1.5},
+                        {label: 'Акция', data: d.share, borderColor: '#2ca02c',
+                         yAxisID: 'y1', pointRadius: 0, borderWidth: 1},
+                        {label: 'Фьючерс', data: d.future, borderColor: '#ff7f0e',
+                         yAxisID: 'y1', pointRadius: 0, borderWidth: 1}
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {mode: 'index', intersect: false},
+                    scales: {
+                        x: {title: {display: true, text: 'Время'}},
+                        y: {type: 'linear', position: 'left',
+                            title: {display: true, text: 'Спред (₽)'}},
+                        y1: {type: 'linear', position: 'right',
+                             title: {display: true, text: 'Цена (₽)'},
+                             grid: {drawOnChartArea: false}}
+                    }
+                }
+            });
+        })
+        .catch(() => {
+            msgEl.style.display = '';
+            msgEl.textContent = 'Ошибка загрузки данных для графика';
+        });
+</script>
+</body>
+</html>

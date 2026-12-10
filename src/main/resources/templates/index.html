@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>SSE Live Table</title>
+    <style>
+        table { border-collapse: collapse; width: 100%; font-family: sans-serif; font-size: 14px; }
+        th, td { border: 1px solid #ddd; padding: 6px 8px; text-align: left; }
+        th { background-color: #f4f4f4; }
+        .flash { background-color: #fff3cd; transition: background-color 0.5s ease; }
+    </style>
+</head>
+<body>
+
+<table id="data-table">
+    <thead>
+    <tr>
+        <th>Pair</th>
+        <th>Share Ticker</th>
+        <th>Share Lot</th>
+        <th>Future Ticker</th>
+        <th>Future Lot</th>
+        <th>Share Lot Per Future</th>
+        <th>Future Margin</th>
+        <th>Share Ask</th>
+        <th>Share Value Per Future</th>
+        <th>Future Bid</th>
+        <th>Profit Factor To Expire</th>
+        <th>Days To Expiration</th>
+        <th>Dividend</th>
+        <th>Dividend Calc Gross</th>
+        <th>Dividend Calc Net</th>
+        <th>Profit Factor With Dividend</th>
+        <th>Future Ask</th>
+    </tr>
+    </thead>
+    <tbody id="table-body">
+    <!-- Начальная отрисовка через Thymeleaf -->
+    <tr th:each="row : ${rows}" th:id="'row-' + ${row.pair}">
+        <td th:text="${row.pair}"></td>
+        <td th:text="${row.shareTicker}"></td>
+        <td th:text="${row.shareLot}"></td>
+        <td th:text="${row.futureTicker}"></td>
+        <td th:text="${row.futureLot}"></td>
+        <td th:text="${row.shareLotPerFuture}"></td>
+        <td th:text="${row.futureMargin}"></td>
+        <td th:text="${row.shareAsk}"></td>
+        <td th:text="${row.shareValuePerFuture}"></td>
+        <td th:text="${row.futureBid}"></td>
+        <td th:text="${row.profitFactorToExpire}"></td>
+        <td th:text="${row.daysToExpiration}"></td>
+        <td th:text="${row.dividend}"></td>
+        <td th:text="${row.dividendCalcGross}"></td>
+        <td th:text="${row.dividendCalcNet}"></td>
+        <td th:text="${row.profitFactorWithDividend}"></td>
+        <td th:text="${row.futureAsk}"></td>
+    </tr>
+    </tbody>
+</table>
+
+<script th:src="@{/js/index.js}"></script>
+</body>
+</html>

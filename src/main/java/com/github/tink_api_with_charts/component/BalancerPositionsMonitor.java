@@ -3,11 +3,9 @@ package com.github.tink_api_with_charts.component;
 import com.github.tink_api_with_charts.cinfiguration.BalancerProperties;
 import com.github.tink_api_with_charts.service.BalancerStateService;
 import com.github.tink_api_with_charts.utils.NumberUtils;
-import jakarta.annotation.PostConstruct;
 import lombok.SneakyThrows;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.stereotype.Component;
 import ru.tinkoff.piapi.contract.v1.MoneyValue;
 import ru.tinkoff.piapi.contract.v1.PositionData;
 import ru.tinkoff.piapi.contract.v1.PositionsMoney;
@@ -22,7 +20,7 @@ import java.math.BigDecimal;
 import java.util.Optional;
 import java.util.concurrent.ScheduledExecutorService;
 
-@Component
+//@Component
 public class BalancerPositionsMonitor {
 
     public static final int INITIAL_SANDBOX_BALANCE = 1_000_000;
@@ -45,7 +43,7 @@ public class BalancerPositionsMonitor {
         this.scheduledExecutorService = scheduledExecutorService;
     }
 
-    @PostConstruct
+//    @PostConstruct
     private void start() {
         var wrapper = streamServiceStubFactory.newResilienceServerSideStream(
                 PositionsStreamWrapperConfiguration.builder(scheduledExecutorService)

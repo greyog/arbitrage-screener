@@ -7,7 +7,6 @@ import jakarta.annotation.PostConstruct;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.annotation.Async;
-import org.springframework.stereotype.Component;
 import ru.tinkoff.piapi.contract.v1.GetLastPricesRequest;
 import ru.tinkoff.piapi.contract.v1.GetLastPricesResponse;
 import ru.tinkoff.piapi.contract.v1.LastPrice;
@@ -17,7 +16,7 @@ import ru.ttech.piapi.core.connector.ServiceStubFactory;
 import ru.ttech.piapi.core.connector.SyncStubWrapper;
 import ru.ttech.piapi.core.helpers.NumberMapper;
 
-@Component
+//@Component
 public class BalancerMarketDataComponent {
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(BalancerMarketDataComponent.class);

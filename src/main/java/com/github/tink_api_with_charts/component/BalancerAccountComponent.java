@@ -10,8 +10,6 @@ import jakarta.annotation.PostConstruct;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.annotation.Async;
-import org.springframework.scheduling.annotation.Scheduled;
-import org.springframework.stereotype.Component;
 import ru.tinkoff.piapi.contract.v1.AccountStatus;
 import ru.tinkoff.piapi.contract.v1.GetAccountValuesRequest;
 import ru.tinkoff.piapi.contract.v1.GetAccountValuesResponse;
@@ -37,7 +35,7 @@ import ru.ttech.piapi.core.helpers.NumberMapper;
 
 import java.math.BigDecimal;
 
-@Component
+//@Component
 public class BalancerAccountComponent {
 
     public static final int INITIAL_SANDBOX_BALANCE = 1_000_000;
@@ -96,7 +94,7 @@ public class BalancerAccountComponent {
     }
 
 
-    @Scheduled(cron = "0 0/5 7-23 * * *", zone = "Europe/Moscow") // каждые 5 мин с 7 до 23
+//    @Scheduled(cron = "0 0/5 7-23 * * *", zone = "Europe/Moscow") // каждые 5 мин с 7 до 23
     public void fetchPositionsScheduled() {
         log.info("Обновляем информацию о позициях по расписанию...");
         fetchPositions();

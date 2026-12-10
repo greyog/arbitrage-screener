@@ -5,7 +5,6 @@ import com.github.tink_api_with_charts.event.StateCleanedEvent;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.scheduling.annotation.Scheduled;
-import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.util.Objects;
@@ -13,7 +12,7 @@ import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
-@Service
+//@Service
 public class BalancerStateService {
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(BalancerStateService.class);
@@ -130,14 +129,14 @@ public class BalancerStateService {
     }
 
     private void notifyBalancerService(String trigger, boolean releaseLock) {
-        if (stateIsOk()) {
-            balancerService.handleStateChange(trigger, cashValue.get(),
-                    shareQty.get(),
-                    shareBid.get(),
-                    cashEtfQty.get(),
-                    cashEtfBid.get(),
-                    releaseLock);
-        }
+//        if (stateIsOk()) {
+//            balancerService.handleStateChange(trigger, cashValue.get(),
+//                    shareQty.get(),
+//                    shareBid.get(),
+//                    cashEtfQty.get(),
+//                    cashEtfBid.get(),
+//                    releaseLock);
+//        }
     }
 
     private boolean stateIsOk() {

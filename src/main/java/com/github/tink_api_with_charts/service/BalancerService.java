@@ -4,7 +4,6 @@ import com.github.tink_api_with_charts.cinfiguration.BalancerProperties;
 import com.github.tink_api_with_charts.event.ConnectionRestoredEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.annotation.Async;
-import org.springframework.stereotype.Service;
 import ru.tinkoff.piapi.contract.v1.OrderDirection;
 
 import java.math.BigDecimal;
@@ -13,7 +12,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
 
-@Service
+//@Service
 public class BalancerService {
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(BalancerService.class);
