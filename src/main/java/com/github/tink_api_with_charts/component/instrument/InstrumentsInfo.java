@@ -2,7 +2,6 @@ package com.github.tink_api_with_charts.component.instrument;
 
 import org.springframework.stereotype.Component;
 import ru.tinkoff.piapi.contract.v1.Future;
-import ru.tinkoff.piapi.contract.v1.FuturesResponse;
 import ru.tinkoff.piapi.contract.v1.InstrumentsRequest;
 import ru.tinkoff.piapi.contract.v1.InstrumentsServiceGrpc;
 import ru.tinkoff.piapi.contract.v1.Share;
@@ -11,6 +10,7 @@ import ru.ttech.piapi.core.connector.ServiceStubFactory;
 import ru.ttech.piapi.core.connector.SyncStubWrapper;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @Component
@@ -19,6 +19,8 @@ public class InstrumentsInfo {
     private final SyncStubWrapper<InstrumentsServiceGrpc.InstrumentsServiceBlockingStub> instrumentsService;
     private final Map<String, Share> uidToShare = new HashMap<>();
     private final Map<String, Future> uidToFuture = new HashMap<>();
+    private List<Share> shareList;
+    private List<Future> futureList;
 
     public InstrumentsInfo(
             ServiceStubFactory serviceStubFactory
@@ -26,16 +28,23 @@ public class InstrumentsInfo {
         this.instrumentsService = serviceStubFactory.newSyncService(InstrumentsServiceGrpc::newBlockingStub);
     }
 
-    public FuturesResponse getAllFutures() {
-        return instrumentsService.getStub().futures(InstrumentsRequest.newBuilder().build());
+    public List<Future> getAllFutures() {
+        if (futureList == null) {
+            futureList = instrumentsService.getStub().futures(InstrumentsRequest.newBuilder().build()).getInstrumentsList();
+        }
+        return futureList;
     }
 
-    public SharesResponse getAllShares() {
-        return instrumentsService.getStub().shares(InstrumentsRequest.newBuilder().build());
+    public List<Share> getAllShares() {
+        if (shareList == null) {
+            SharesResponse sharesResponse = instrumentsService.getStub().shares(InstrumentsRequest.newBuilder().build());
+            shareList = sharesResponse.getInstrumentsList();
+        }
+        return shareList;
     }
 
     public Share findShare(String ticker) {
-        return getAllShares().getInstrumentsList().stream()
+        return getAllShares().stream()
                 .filter(share -> share.getTicker().equals(ticker))
                 .findFirst()
                 .map(share -> {
@@ -46,7 +55,7 @@ public class InstrumentsInfo {
     }
 
     public Future findFuture(String ticker) {
-        return getAllFutures().getInstrumentsList().stream()
+        return getAllFutures().stream()
                 .filter(future -> future.getTicker().equals(ticker))
                 .findFirst()
                 .map(future -> {
