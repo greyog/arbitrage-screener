@@ -32,7 +32,7 @@ public class SseService {
         for (SseEmitter emitter : emitters) {
             try {
                 emitter.send(SseEmitter.event()
-                        .id(row.getPair())
+                        .id(row.pair())
                         .name("row-update")
                         .data(row));
             } catch (IOException e) {

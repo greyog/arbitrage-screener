@@ -2,9 +2,16 @@ const eventSource = new EventSource('/stream-rows');
 
 // Порядок ключей должен строго соответствовать 16 колонкам таблицы
 const columns = [
-    'pair', 'shareTicker', 'shareLot', 'futureTicker', 'futureLot',
+    '#', 'pair', 'shareTicker', 'shareLot', 'futureTicker', 'futureLot',
     'shareLotPerFuture', 'futureMargin', 'shareAsk', 'shareValuePerFuture', 'futureBid',
-    'profitFactorToExpire', 'daysToExpiration', 'dividend', 'dividendCalcGross', 'dividendCalcNet', 'profitFactorWithDividend', 'futureAsk'
+    'marketProfitFactorToExpire', 'daysToExpiration', 'dividend', 'dividendCalcGross', 'dividendCalcNet', 'profitFactorWithDividend', 'futureAsk',
+    'limitProfitFactorToExpire',
+    'marketProfitValueToExpire',
+    'enterFee',
+    'marketProfitValueToExpireWithFee',
+    'limitProfitValueToExpireWithFee',
+    'marketApyToExpireWithFee',
+    'limitApyToExpireWithFee'
 ];
 
 eventSource.addEventListener('row-update', function(event) {
@@ -23,14 +30,14 @@ eventSource.addEventListener('row-update', function(event) {
     // Обновляем все 16 ячеек
     const cells = tr.children;
     columns.forEach((key, index) => {
-        if (cells[index].textContent !== String(data[key])) {
+        if (index > 0 && cells[index].textContent !== String(data[key])) {
             cells[index].textContent = data[key];
         }
     });
 
     // Опционально: визуальная подсветка обновленной строки
     tr.classList.add('flash');
-    setTimeout(() => tr.classList.remove('flash'), 200);
+    setTimeout(() => tr.classList.remove('flash'), 300);
 });
 
 eventSource.onerror = function() {

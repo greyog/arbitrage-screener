@@ -6,7 +6,6 @@ import com.github.tink_api_with_charts.entity.PairState;
 import com.github.tink_api_with_charts.screener.SpreadInfo;
 import com.github.tink_api_with_charts.screener.service.SseService;
 import com.github.tink_api_with_charts.service.SpreadHistoryService;
-import com.github.tink_api_with_charts.utils.NumberUtils;
 import jakarta.annotation.PostConstruct;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
@@ -35,6 +34,7 @@ import java.util.concurrent.ConcurrentHashMap;
 @Component
 public class OrderBookMonitor {
 
+    public static final BigDecimal THRESHOLD_PROFIT = BigDecimal.valueOf(0.22);
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(OrderBookMonitor.class);
 
     private static final long SECONDS_IN_YEAR = 365 * 24 * 60 * 60;
@@ -50,8 +50,8 @@ public class OrderBookMonitor {
     private final InstrumentsInfo instrumentsInfo;
     private final SseService sseService;
 
-    private static final BigDecimal FUTURE_FEE_FRAC = BigDecimal.valueOf(0.025).divide(BigDecimal.valueOf(100), 10, RoundingMode.HALF_UP);
-    private static final BigDecimal SHARE_FEE_FRAC = BigDecimal.valueOf(0.04).divide(BigDecimal.valueOf(100), 10, RoundingMode.HALF_UP);
+    private static final BigDecimal FUTURE_FEE_FRAC = BigDecimal.valueOf(0.00025);
+    private static final BigDecimal SHARE_FEE_FRAC = BigDecimal.valueOf(0.0004);
 
     /**
      * Состояние по каждой паре инструментов
@@ -138,8 +138,8 @@ public class OrderBookMonitor {
         Order bestBid = orderBook.getBids(0);
         Order bestAsk = orderBook.getAsks(0);
 
-        BigDecimal bestBidPrice = NumberUtils.quotationToBigDecimal(bestBid.getPrice());
-        BigDecimal bestAskPrice = NumberUtils.quotationToBigDecimal(bestAsk.getPrice());
+        BigDecimal bestBidPrice = NumberMapper.quotationToBigDecimal(bestBid.getPrice()).stripTrailingZeros();
+        BigDecimal bestAskPrice = NumberMapper.quotationToBigDecimal(bestAsk.getPrice()).stripTrailingZeros();
         long bestBidVolume = bestBid.getQuantity();
         long bestAskVolume = bestAsk.getQuantity();
 
@@ -180,7 +180,10 @@ public class OrderBookMonitor {
             SpreadInfo spreadInfo = computeSpread(state);
             sseService.broadcastRowUpdate(spreadInfo);
             pairSpreadInfo.put(pairName, spreadInfo);
-            log.info("{}", spreadInfo);
+            if (spreadInfo != null && spreadInfo.marketProfitFactorToExpire() != null
+                && spreadInfo.marketProfitFactorToExpire().compareTo(THRESHOLD_PROFIT) > 0) {
+                log.info("{}", spreadInfo);
+            }
         }
     }
 
@@ -198,11 +201,45 @@ public class OrderBookMonitor {
                 .multiply(pairState.getShareLot())
                 .multiply(pairState.getShareLotPerFuture())
                 .setScale(2, RoundingMode.HALF_UP);
-        BigDecimal profitFactorToExpire = pairState.getFutureBid()
+        BigDecimal marketProfitFactorToExpire = pairState.getFutureBid()
                 .divide(shareValuePerFuture, 9, RoundingMode.HALF_UP)
                 .subtract(BigDecimal.ONE)
                 .multiply(expMultiplier)
                 .setScale(4, RoundingMode.HALF_UP);
+        BigDecimal limitProfitFactorToExpire = pairState.getFutureAsk()
+                .divide(shareValuePerFuture, 9, RoundingMode.HALF_UP)
+                .subtract(BigDecimal.ONE)
+                .multiply(expMultiplier)
+                .setScale(4, RoundingMode.HALF_UP);
+
+        BigDecimal enterShareFee = shareValuePerFuture.multiply(SHARE_FEE_FRAC);
+        BigDecimal enterFutureFee = pairState.getFutureAsk().multiply(FUTURE_FEE_FRAC);
+        BigDecimal enterFee = enterShareFee.add(enterFutureFee);
+        BigDecimal marketProfitValueToExpire = pairState.getFutureBid()
+                .subtract(shareValuePerFuture);
+        BigDecimal marketProfitValueToExpireWithFee = pairState.getFutureBid()
+                .subtract(shareValuePerFuture)
+                .subtract(enterFee)
+                .subtract(enterShareFee); // на экспирацию фьюч сгорает, сделка (и комиссия) происходит с акцией
+        BigDecimal limitProfitValueToExpireWithFee = pairState.getFutureAsk()
+                .subtract(shareValuePerFuture)
+                .subtract(enterFee)
+                .subtract(enterShareFee); // на экспирацию фьюч сгорает, сделка (и комиссия) происходит с акцией
+        BigDecimal marketApyToExpireWithFee = pairState.getFutureBid()
+                .subtract(shareValuePerFuture)
+                .subtract(enterFee)
+                .subtract(enterShareFee) // на экспирацию фьюч сгорает, сделка (и комиссия) происходит с акцией
+                .divide(shareValuePerFuture, 9, RoundingMode.HALF_UP)
+                .multiply(expMultiplier)
+                .setScale(4, RoundingMode.HALF_UP);
+        BigDecimal limitApyToExpireWithFee = pairState.getFutureAsk()
+                .subtract(shareValuePerFuture)
+                .subtract(enterFee)
+                .subtract(enterShareFee) // на экспирацию фьюч сгорает, сделка (и комиссия) происходит с акцией
+                .divide(shareValuePerFuture, 9, RoundingMode.HALF_UP)
+                .multiply(expMultiplier)
+                .setScale(4, RoundingMode.HALF_UP);
+
 
         SpreadInfo spread = new SpreadInfo(
                 pairState.getPairName(),
@@ -215,10 +252,17 @@ public class OrderBookMonitor {
                 pairState.getShareAsk(),
                 shareValuePerFuture,
                 pairState.getFutureBid(),
-                profitFactorToExpire,
+                marketProfitFactorToExpire,
                 daysToExpiration,
                 null, null, null, null,
-                pairState.getFutureAsk()
+                pairState.getFutureAsk(),
+                limitProfitFactorToExpire,
+                marketProfitValueToExpire,
+                enterFee,
+                marketProfitValueToExpireWithFee,
+                limitProfitValueToExpireWithFee,
+                marketApyToExpireWithFee,
+                limitApyToExpireWithFee
         );
 
 //        BigDecimal calcGross = calculatedGrossDividends.get(share.getTicker());

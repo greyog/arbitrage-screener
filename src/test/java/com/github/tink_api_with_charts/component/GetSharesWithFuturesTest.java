@@ -143,7 +143,7 @@ class GetSharesWithFuturesTest {
 //                                                            bestShareAsk.get().setScale(2, RoundingMode.HALF_UP),
 //                                                            shareValuePerFuture,
 //                                                            bestFutureBid.get().setScale(2, RoundingMode.HALF_UP),
-//                                                            profitFactorToExpire,
+//                                                            marketProfitFactorToExpire,
 //                                                            daysToExpiration
 //                                                    ));
                                         }

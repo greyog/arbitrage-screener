@@ -30,7 +30,6 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -189,33 +188,33 @@ public class SpreadScreenerService {
         return result;
     }
 
-    @Scheduled(fixedRate = 5000, initialDelay = 2000)
-    public void updateSpreads() {
-        try {
-            List<SpreadInfo> computed = new ArrayList<>(pairs.size());
-            for (MatchedPair p : pairs) {
-                SpreadInfo spread = computeSpread(p);
-                if (spread != null) {
-                    spread.setDividend(dividends.get(p.share().getTicker()));
-                    computed.add(spread);
-                }
-            }
-            computed.sort(Comparator.comparing(
-                    SpreadInfo::getProfitFactorToExpire,
-                    Comparator.nullsLast(Comparator.reverseOrder())));
-
-            latest = computed;
-            latestByTicker.clear();
-            for (SpreadInfo s : computed) {
-                latestByTicker.put(s.getShareTicker(), s);
-            }
-            lastUpdated = Instant.now();
-
-            persistenceService.saveSnapshot(computed);
-        } catch (Exception e) {
-            log.error("Ошибка при обновлении спредов", e);
-        }
-    }
+//    @Scheduled(fixedRate = 5000, initialDelay = 2000)
+//    public void updateSpreads() {
+//        try {
+//            List<SpreadInfo> computed = new ArrayList<>(pairs.size());
+//            for (MatchedPair p : pairs) {
+//                SpreadInfo spread = computeSpread(p);
+//                if (spread != null) {
+//                    spread.setDividend(dividends.get(p.share().getTicker()));
+//                    computed.add(spread);
+//                }
+//            }
+////            computed.sort(Comparator.comparing(
+////                    SpreadInfo::getProfitFactorToExpire,
+////                    Comparator.nullsLast(Comparator.reverseOrder())));
+//
+//            latest = computed;
+//            latestByTicker.clear();
+//            for (SpreadInfo s : computed) {
+//                latestByTicker.put(s.getShareTicker(), s);
+//            }
+//            lastUpdated = Instant.now();
+//
+//            persistenceService.saveSnapshot(computed);
+//        } catch (Exception e) {
+//            log.error("Ошибка при обновлении спредов", e);
+//        }
+//    }
 
     private SpreadInfo computeSpread(MatchedPair p) {
         Share share = p.share();
@@ -252,37 +251,38 @@ public class SpreadScreenerService {
                 .multiply(expMultiplier)
                 .setScale(4, RoundingMode.HALF_UP);
 
-        SpreadInfo spread = new SpreadInfo(
-                share.getTicker() + "-" + future.getTicker(),
-                share.getTicker(),
-                share.getLot(),
-                future.getTicker(),
-                futureLot.intValue(),
-                shareLotPerFuture,
-                futureMargin,
-                bestShareAsk.get().setScale(2, RoundingMode.HALF_UP),
-                shareValuePerFuture,
-                bestFutureBid.get().setScale(2, RoundingMode.HALF_UP),
-                profitFactorToExpire,
-                daysToExpiration,
-                null, null, null, null,
-                bestFutureAsk.get().setScale(2, RoundingMode.HALF_UP)
-        );
+        SpreadInfo spread = null;
+//                new SpreadInfo(
+//                share.getTicker() + "-" + future.getTicker(),
+//                share.getTicker(),
+//                share.getLot(),
+//                future.getTicker(),
+//                futureLot.intValue(),
+//                shareLotPerFuture,
+//                futureMargin,
+//                bestShareAsk.get().setScale(2, RoundingMode.HALF_UP),
+//                shareValuePerFuture,
+//                bestFutureBid.get().setScale(2, RoundingMode.HALF_UP),
+//                marketProfitFactorToExpire,
+//                daysToExpiration,
+//                null, null, null, null,
+//                bestFutureAsk.get().setScale(2, RoundingMode.HALF_UP),
+//                null);
 
-        BigDecimal calcGross = calculatedGrossDividends.get(share.getTicker());
-        if (calcGross != null) {
-            BigDecimal calcNet = calcGross.multiply(NDFL_FACTOR).setScale(2, RoundingMode.HALF_UP);
-            spread.setDividendCalcGross(calcGross);
-            spread.setDividendCalcNet(calcNet);
-            // Прибыль к экспирации с учётом дивиденда (net, уже после НДФЛ)
-            BigDecimal netPerFuture = calcNet.multiply(futureLot);
-            spread.setProfitFactorWithDividend(
-                    bestFutureBid.get().add(netPerFuture)
-                            .divide(shareValuePerFuture, 9, RoundingMode.HALF_UP)
-                            .subtract(BigDecimal.ONE)
-                            .multiply(expMultiplier)
-                            .setScale(4, RoundingMode.HALF_UP));
-        }
+//        BigDecimal calcGross = calculatedGrossDividends.get(share.getTicker());
+//        if (calcGross != null) {
+//            BigDecimal calcNet = calcGross.multiply(NDFL_FACTOR).setScale(2, RoundingMode.HALF_UP);
+//            spread.setDividendCalcGross(calcGross);
+//            spread.setDividendCalcNet(calcNet);
+//            // Прибыль к экспирации с учётом дивиденда (net, уже после НДФЛ)
+//            BigDecimal netPerFuture = calcNet.multiply(futureLot);
+//            spread.setProfitFactorWithDividend(
+//                    bestFutureBid.get().add(netPerFuture)
+//                            .divide(shareValuePerFuture, 9, RoundingMode.HALF_UP)
+//                            .subtract(BigDecimal.ONE)
+//                            .multiply(expMultiplier)
+//                            .setScale(4, RoundingMode.HALF_UP));
+//        }
         return spread;
     }
 
@@ -333,9 +333,9 @@ public class SpreadScreenerService {
         dividends.put(shareTicker, dividend);
         persistenceService.saveDividend(shareTicker, dividend);
         SpreadInfo spread = latestByTicker.get(shareTicker);
-        if (spread != null) {
-            spread.setDividend(dividend);
-        }
+//        if (spread != null) {
+//            spread.setDividend(dividend);
+//        }
     }
 
     /**

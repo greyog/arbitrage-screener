@@ -109,17 +109,17 @@ public class ScreenerPersistenceService {
         try (Connection conn = DriverManager.getConnection(URL);
              PreparedStatement ps = conn.prepareStatement(insert)) {
             for (SpreadInfo s : spreads) {
-                ps.setString(1, s.getShareTicker());
-                ps.setInt(2, s.getShareLot());
-                ps.setString(3, s.getFutureTicker());
-                ps.setInt(4, s.getFutureLot());
-                ps.setBigDecimal(5, s.getShareLotPerFuture());
-                ps.setBigDecimal(6, s.getFutureMargin());
-                ps.setBigDecimal(7, s.getShareAsk());
-                ps.setBigDecimal(8, s.getShareValuePerFuture());
-                ps.setBigDecimal(9, s.getFutureBid());
-                ps.setBigDecimal(10, s.getProfitFactorToExpire());
-                ps.setLong(11, s.getDaysToExpiration());
+                ps.setString(1, s.shareTicker());
+                ps.setInt(2, s.shareLot());
+                ps.setString(3, s.futureTicker());
+                ps.setInt(4, s.futureLot());
+                ps.setBigDecimal(5, s.shareLotPerFuture());
+                ps.setBigDecimal(6, s.futureMargin());
+                ps.setBigDecimal(7, s.shareAsk());
+                ps.setBigDecimal(8, s.shareValuePerFuture());
+                ps.setBigDecimal(9, s.futureBid());
+                ps.setBigDecimal(10, s.marketProfitFactorToExpire());
+                ps.setLong(11, s.daysToExpiration());
                 ps.addBatch();
             }
             ps.executeBatch();
