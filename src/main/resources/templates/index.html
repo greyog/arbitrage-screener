@@ -4,14 +4,111 @@
     <meta charset="UTF-8">
     <title>SSE Live Table</title>
     <style>
-        table { border-collapse: collapse; width: 100%; font-family: sans-serif; font-size: 14px; }
+        /*table { border-collapse: collapse; width: 100%; font-family: sans-serif; font-size: 14px; }*/
         th, td { border: 1px solid #ddd; padding: 6px 8px; text-align: left; }
         th { background-color: #f4f4f4; }
         .flash { background-color: #fff3cd; transition: background-color 0.5s ease; }
+        .action-cell { text-align: right; white-space: nowrap; }
+        .btn { padding: 4px 10px; border: none; border-radius: 3px; cursor: pointer; color: #fff; font-weight: bold; }
+        .btn-buy { background-color: #28a745; margin-right: 4px; }
+        .btn-sell { background-color: #dc3545; }
+
+        .text-blue {
+            color: #0066cc; /* Or standard 'blue' */
+            font-weight: bold;
+        }
+
+        /* 1. Optional: wrap the table in a scrollable container if you don't want full-page scroll */
+        .table-container {
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        /* 2. Required for sticky headers so borders don't disappear on scroll */
+        table {
+            border-collapse: separate;
+            border-spacing: 0;
+            width: 100%;
+            font-family: sans-serif;
+            font-size: 14px;
+        }
+
+        /* 3. Pin the header cells to the top */
+        thead th {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background-color: #f4f4f4; /* Must have a solid background so rows don't show through */
+            border-bottom: 2px solid #ccc;
+        }
+
+        /* Column 1 (#): fixed width + pinned at left: 0 */
+        th:nth-child(1),
+        td:nth-child(1) {
+            position: sticky;
+            left: 0;
+            width: 45px;
+            min-width: 45px;
+            max-width: 45px;
+            text-align: center;
+            background-color: #ffffff;
+            z-index: 5;
+        }
+
+        /* Column 2 (name): pinned right next to Column 1 at left: 45px */
+        th:nth-child(2),
+        td:nth-child(2) {
+            position: sticky;
+            left: 45px;
+            background-color: #ffffff;
+            font-weight: bold;
+            border-right: 2px solid #ccc;
+            z-index: 5;
+        }
+
+        /* Top-left pinned headers (# and Name) need higher z-index and header background */
+        thead th:nth-child(1),
+        thead th:nth-child(2) {
+            top: 0;
+            z-index: 20;
+            background-color: #f4f4f4;
+        }
+
+        /* Keep flash highlight on both left-pinned columns */
+        tr.flash td:nth-child(1),
+        tr.flash td:nth-child(2) {
+            background-color: #fff3cd;
+        }
+
+        /* 1. Pin the last body column (Actions) to the right */
+        tbody td:last-child {
+            position: sticky;
+            right: 0;
+            z-index: 5;
+            background-color: #ffffff; /* Solid background hides scrolling cells underneath */
+            border-left: 2px solid #ccc;
+        }
+
+        /* 2. Pin the top-right header cell ("Actions") both vertically and horizontally */
+        thead th:last-child {
+            position: sticky;
+            right: 0;
+            top: 0;
+            z-index: 20; /* Matches top-left corner so it stays above scrolling headers and rows */
+            background-color: #f4f4f4;
+            border-left: 2px solid #ccc;
+        }
+
+        /* 3. Keep the flash highlight consistent on the pinned right cell during SSE updates */
+        tr.flash td:last-child {
+            background-color: #fff3cd;
+        }
     </style>
 </head>
 <body>
 
+<!--If you want only the table to scroll (instead of the whole browser window), wrap-->
+<!--<div class="table-container">-->
 <table id="data-table">
     <thead>
     <tr>
@@ -26,26 +123,28 @@
         <th>Share Ask</th>
         <th>Share Value Per Future</th>
         <th>Future Bid</th>
-        <th>Market Profit Factor To Expire</th>
+        <th>Market APR To Expire</th>
         <th>Days To Expiration</th>
         <th>Dividend</th>
         <th>Dividend Calc Gross</th>
         <th>Dividend Calc Net</th>
-        <th>Profit Factor With Dividend</th>
+        <th>APR With Dividend</th>
         <th>Future Ask</th>
-        <th>limitProfitFactorToExpire</th>
-        <th>marketProfitValueToExpire</th>
-        <th>enterFee</th>
-        <th>marketProfitValueToExpireWithFee</th>
-        <th>limitProfitValueToExpireWithFee</th>
-        <th>marketApyToExpireWithFee</th>
-        <th>limitApyToExpireWithFee</th>
+        <th>Limit APR To Expire</th>
+        <th>Market Profit Value To Expire</th>
+        <th>Enter Fee</th>
+        <th>Market Profit Value To Expire With Fee</th>
+        <th>Limit Profit Value To Expire With Fee</th>
+        <th>Market APR To Expire With Fee</th>
+        <th>Limit APR To Expire With Fee</th>
+
+        <th>Actions</th>
     </tr>
     </thead>
     <tbody id="table-body">
     <!-- Начальная отрисовка через Thymeleaf -->
     <tr th:each="row : ${rows}" th:id="'row-' + ${row.pair}">
-        <td th:text="1"></td>
+        <td th:text="${rowStat.count}"></td>
         <td th:text="${row.pair}"></td>
         <td th:text="${row.shareTicker}"></td>
         <td th:text="${row.shareLot}"></td>
@@ -68,11 +167,17 @@
         <td th:text="${row.enterFee}"></td>
         <td th:text="${row.marketProfitValueToExpireWithFee}"></td>
         <td th:text="${row.limitProfitValueToExpireWithFee}"></td>
-        <td th:text="${row.marketApyToExpireWithFee}"></td>
-        <td th:text="${row.limitApyToExpireWithFee}"></td>
+        <td th:text="${row.marketAprToExpireWithFee}"></td>
+        <td th:text="${row.limitAprToExpireWithFee}"></td>
+
+        <td class="action-cell">
+            <button class="btn btn-buy" th:onclick="sendOrder([[${row.pair}]], 'BUY')">Buy</button>
+            <button class="btn btn-sell" th:onclick="sendOrder([[${row.pair}]], 'SELL')">Sell</button>
+        </td>
     </tr>
     </tbody>
 </table>
+<!--</div>-->
 
 <script th:src="@{/js/index.js}"></script>
 </body>

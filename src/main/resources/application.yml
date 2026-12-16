@@ -12,6 +12,9 @@ spring:
       hibernate:
         ddl-auto: update
       show-sql: true
+  devtools:
+    livereload:
+      enabled: true
 
 invest:
   connector:
@@ -44,35 +47,35 @@ trading:
         dividend: 100
         dividend-date:
     pairs:
-      - AFLT-AFH7
-      - AFLT-AFZ6
-      - AFKS-AKH7
-      - AFKS-AKZ6
-      - ALRS-ALH7
-      - ALRS-ALZ6
-      - ASTR-ASZ6
-      - BABA-BBH7
-      - BABA-BBZ6
-      - BIDU-BDH7
-      - BIDU-BDZ6
-      - BANE-BNH7
-      - BANE-BNZ6
-      - BSPB-BSH7
-      - BSPB-BSZ6
-      - CHMF-CKH7
-      - CHMF-CKZ6
-      - CBOM-CMH7
-      - CBOM-CMZ6
-      - DOMRF-DRH7
-      - DOMRF-DRZ6
-      - ENPG-EAH7
-      - ENPG-EAZ6
-      - FESH-FEH7
-      - FESH-FEZ6
-      - FLOT-FLH7
-      - FLOT-FLZ6
-      - FEES-FSH7
-      - FEES-FSZ6
+#      - AFLT-AFH7
+#      - AFLT-AFZ6
+#      - AFKS-AKH7
+#      - AFKS-AKZ6
+#      - ALRS-ALH7
+#      - ALRS-ALZ6
+#      - ASTR-ASZ6
+#      - BABA-BBH7
+#      - BABA-BBZ6
+#      - BIDU-BDH7
+#      - BIDU-BDZ6
+#      - BANE-BNH7
+#      - BANE-BNZ6
+#      - BSPB-BSH7
+#      - BSPB-BSZ6
+#      - CHMF-CKH7
+#      - CHMF-CKZ6
+#      - CBOM-CMH7
+#      - CBOM-CMZ6
+#      - DOMRF-DRH7
+#      - DOMRF-DRZ6
+#      - ENPG-EAH7
+#      - ENPG-EAZ6
+#      - FESH-FEH7
+#      - FESH-FEZ6
+#      - FLOT-FLH7
+#      - FLOT-FLZ6
+#      - FEES-FSH7
+#      - FEES-FSZ6
 #      - GMKN-GKH7
 #      - GMKN-GKZ6
 #      - GAZP-GZH7
@@ -92,9 +95,9 @@ trading:
 #      - KMAZ-KMH7
 #      - KMAZ-KMZ6
 #      - LEAS-LEZ6
-#      - LKOH-LKH7
-#      - LKOH-LKM7
-#      - LKOH-LKU7
+      - LKOH-LKH7
+      - LKOH-LKM7
+      - LKOH-LKU7
 #      - LKOH-LKZ6
 #      - LENT-LNH7
 #      - LENT-LNZ6
@@ -157,10 +160,10 @@ trading:
 #      - SBERP-SPM7
 #      - SBERP-SPU7
 #      - SBERP-SPZ6
-#      - SBER-SRH7
-#      - SBER-SRM7
-#      - SBER-SRU7
-#      - SBER-SRZ6
+      - SBER-SRH7
+      - SBER-SRM7
+      - SBER-SRU7
+      - SBER-SRZ6
 #      - SMLT-SSH7
 #      - SMLT-SSZ6
 #      - SGZH-SZH7
@@ -183,13 +186,13 @@ trading:
 #      - VTBR-VBZ6
 #      - VKCO-VKH7
 #      - VKCO-VKZ6
-#      - WUSH-WUH7
+      - WUSH-WUH7
 #      - WUSH-WUZ6
-#      - X5-X5H7
+      - X5-X5H7
 #      - X5-X5Z6
-#      - 1810-XIH7
+      - 1810-XIH7
 #      - 1810-XIZ6
-#      - YDEX-YDH7
+      - YDEX-YDH7
 #      - YDEX-YDZ6
 
 #      - GAZP-GAZPF

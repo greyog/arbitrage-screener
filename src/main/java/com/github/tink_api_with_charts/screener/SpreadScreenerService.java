@@ -3,8 +3,6 @@ package com.github.tink_api_with_charts.screener;
 import com.github.tink_api_with_charts.screener.component.DividendsComponent;
 import com.github.tink_api_with_charts.screener.constant.DividendDto;
 import com.github.tink_api_with_charts.utils.NumberUtils;
-import jakarta.annotation.PostConstruct;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import ru.tinkoff.piapi.contract.v1.Future;
 import ru.tinkoff.piapi.contract.v1.FuturesResponse;
@@ -84,7 +82,7 @@ public class SpreadScreenerService {
                 resilienceConfiguration);
     }
 
-    @PostConstruct
+//    @PostConstruct
     public void init() {
         dividends = persistenceService.loadDividends();
         loadInstruments();
@@ -128,7 +126,7 @@ public class SpreadScreenerService {
      * иначе перечитываем из API и сохраняем с новой меткой времени.
      * Запускается при первом старте (init) и далее раз в час.
      */
-    @Scheduled(fixedRate = 3_600_000, initialDelay = 3_600_000)
+//    @Scheduled(fixedRate = 3_600_000, initialDelay = 3_600_000)
     public void loadDividends() {
         try {
             Optional<LocalDateTime> lastUpdated = persistenceService.getDividendsLastUpdated();

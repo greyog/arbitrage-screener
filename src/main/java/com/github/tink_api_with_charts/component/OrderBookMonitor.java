@@ -182,7 +182,7 @@ public class OrderBookMonitor {
             pairSpreadInfo.put(pairName, spreadInfo);
             if (spreadInfo != null && spreadInfo.marketProfitFactorToExpire() != null
                 && spreadInfo.marketProfitFactorToExpire().compareTo(THRESHOLD_PROFIT) > 0) {
-                log.info("{}", spreadInfo);
+//                log.info("{}", spreadInfo);
             }
         }
     }
@@ -225,14 +225,14 @@ public class OrderBookMonitor {
                 .subtract(shareValuePerFuture)
                 .subtract(enterFee)
                 .subtract(enterShareFee); // на экспирацию фьюч сгорает, сделка (и комиссия) происходит с акцией
-        BigDecimal marketApyToExpireWithFee = pairState.getFutureBid()
+        BigDecimal marketAprToExpireWithFee = pairState.getFutureBid()
                 .subtract(shareValuePerFuture)
                 .subtract(enterFee)
                 .subtract(enterShareFee) // на экспирацию фьюч сгорает, сделка (и комиссия) происходит с акцией
                 .divide(shareValuePerFuture, 9, RoundingMode.HALF_UP)
                 .multiply(expMultiplier)
                 .setScale(4, RoundingMode.HALF_UP);
-        BigDecimal limitApyToExpireWithFee = pairState.getFutureAsk()
+        BigDecimal limitAprToExpireWithFee = pairState.getFutureAsk()
                 .subtract(shareValuePerFuture)
                 .subtract(enterFee)
                 .subtract(enterShareFee) // на экспирацию фьюч сгорает, сделка (и комиссия) происходит с акцией
@@ -261,8 +261,8 @@ public class OrderBookMonitor {
                 enterFee,
                 marketProfitValueToExpireWithFee,
                 limitProfitValueToExpireWithFee,
-                marketApyToExpireWithFee,
-                limitApyToExpireWithFee
+                marketAprToExpireWithFee,
+                limitAprToExpireWithFee
         );
 
 //        BigDecimal calcGross = calculatedGrossDividends.get(share.getTicker());
