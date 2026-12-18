@@ -57,8 +57,10 @@ public class PairState {
     private final BigDecimal shareLot;
     @Getter
     private final BigDecimal shareLotPerFuture;
+    @Getter
+    private final BigDecimal dividend;
 
-    public PairState(String pairName, String futureTicker, String futureUid, Instant futureExpirationTimestamp, BigDecimal futureLot, BigDecimal futureMargin, String shareTicker, String shareUid, BigDecimal shareLot) {
+    public PairState(String pairName, String futureTicker, String futureUid, Instant futureExpirationTimestamp, BigDecimal futureLot, BigDecimal futureMargin, String shareTicker, String shareUid, BigDecimal shareLot, BigDecimal dividend) {
         this.pairName = pairName;
         this.futureTicker = futureTicker;
         this.futureUid = futureUid;
@@ -68,6 +70,7 @@ public class PairState {
         this.shareTicker = shareTicker;
         this.shareUid = shareUid;
         this.shareLot = shareLot;
+        this.dividend = dividend;
         this.shareLotPerFuture = futureLot.divide(shareLot, 1, RoundingMode.HALF_UP);
     }
 

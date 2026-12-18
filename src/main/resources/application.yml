@@ -42,10 +42,49 @@ trading:
   screener:
     lots: 2
     balance: 1_000_000
-    ticker-param:
-      - ticker: VKCO
-        dividend: 100
-        dividend-date:
+    ticker-params:
+      - ticker: BTBR
+        dividend: 9.8
+        dividend-date: 2026-12-18
+      - ticker: DIAS
+        dividend: 16
+        dividend-date: 2026-12-21
+      - ticker: DIAS
+        dividend: 48
+        dividend-date: 2027-01-06
+      - ticker: LEAS
+        dividend: 87
+        dividend-date: 2027-01-06
+      - ticker: GEMA
+        dividend: 2.33
+        dividend-date: 2026-12-28
+      - ticker: MTSS
+        dividend: 7
+        dividend-date: 2027-01-15
+      - ticker: OZON
+        dividend: 120
+        dividend-date: 2027-01-11
+      - ticker: OZPH
+        dividend: 0.51
+        dividend-date: 2026-12-28
+      - ticker: ROSN
+        dividend: 9.44
+        dividend-date: 2027-01-11
+      - ticker: SVET
+        dividend: 0.0448
+        dividend-date: 2027-01-06
+      - ticker: SVETP
+        dividend: 0.1716
+        dividend-date: 2027-01-06
+      - ticker: TATN
+        dividend: 31.44
+        dividend-date: 2027-01-06
+      - ticker: TATNP
+        dividend: 31.44
+        dividend-date: 2027-01-06
+      - ticker: FIXR
+        dividend: 0.1
+        dividend-date: 2026-12-25
     pairs:
       - AFLT-AFH7
       - AFLT-AFZ6

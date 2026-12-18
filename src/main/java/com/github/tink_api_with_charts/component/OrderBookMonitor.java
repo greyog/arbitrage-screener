@@ -24,6 +24,7 @@ import ru.ttech.piapi.core.impl.marketdata.subscription.Instrument;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
@@ -74,7 +75,9 @@ public class OrderBookMonitor {
 
     public OrderBookMonitor(MarketDataStreamManager marketDataStreamManager,
                             SpreadHistoryService spreadHistoryService,
-                            TradingProperties properties, InstrumentsInfo instrumentsInfo, SseService sseService
+                            TradingProperties properties,
+                            InstrumentsInfo instrumentsInfo,
+                            SseService sseService
     ) {
         this.marketDataStreamManager = marketDataStreamManager;
         this.spreadHistoryService = spreadHistoryService;
@@ -85,7 +88,7 @@ public class OrderBookMonitor {
 
     @PostConstruct
     public void startMonitoring() {
-        log.info("Запуск мониторинга стакана для инструментов");
+        log.info("properties {}", properties);
 
         // Инициализируем пары из конфига
         Set<Instrument> instruments = new HashSet<>();
@@ -105,8 +108,27 @@ public class OrderBookMonitor {
             BigDecimal futureMargin = NumberMapper.moneyValueToBigDecimal(future.getInitialMarginOnSell())
                     .max(NumberMapper.moneyValueToBigDecimal(future.getInitialMarginOnBuy()))
                     .setScale(2, RoundingMode.HALF_UP);
+            Instant futureExpirationInstant = TimeMapper.timestampToInstant(future.getExpirationDate());
+            LocalDate futureExpirationDate = LocalDate.ofInstant(futureExpirationInstant, ZONE_ID);
+            BigDecimal dividendWithinFutureLife = properties.getTickerParams().stream()
+                    .filter(tickerParam -> tickerParam.getTicker().equals(shareTicker))
+                    .filter(tickerParam -> !tickerParam.getDividendDate().isAfter(futureExpirationDate))
+                    .map(TradingProperties.TickerParam::getDividend)
+                    .findFirst()
+                    .orElse(BigDecimal.ZERO)
+                    .setScale(2, RoundingMode.HALF_UP);
+
             // Создаём состояние для пары
-            PairState state = new PairState(pair, future.getTicker(), future.getUid(), TimeMapper.timestampToInstant(future.getExpirationDate()), futureLot, futureMargin, share.getTicker(), share.getUid(), BigDecimal.valueOf(share.getLot()));
+            PairState state = new PairState(pair,
+                    future.getTicker(),
+                    future.getUid(),
+                    futureExpirationInstant,
+                    futureLot,
+                    futureMargin,
+                    share.getTicker(),
+                    share.getUid(),
+                    BigDecimal.valueOf(share.getLot()),
+                    dividendWithinFutureLife);
             pairStates.put(pair, state);
 
 //            pairLots.put(pair, pair.getFutureLot());
@@ -130,6 +152,7 @@ public class OrderBookMonitor {
         marketDataStreamManager.subscribeOrderBooks(instruments, orderBookWrapper ->
                 updateOrderBook(orderBookWrapper.getOriginal())
         );
+        log.info("Запуск мониторинга стакана для инструментов");
         marketDataStreamManager.start();
         log.info("Мониторинг стакана запущен для {} инструментов", instruments.size());
 
@@ -205,13 +228,23 @@ public class OrderBookMonitor {
         }
         long daysToExpiration = secondsToExpiration / 60 / 60 / 24;
         BigDecimal expMultiplier = BigDecimal.valueOf(SECONDS_IN_YEAR / (double) secondsToExpiration);
-
+        BigDecimal dividendAfterNdfl = pairState.getDividend().multiply(BigDecimal.valueOf(0.87));
+        BigDecimal shareValuePerFutureWithDividend = pairState.getShareAsk()
+                .subtract(dividendAfterNdfl)
+                .multiply(pairState.getShareLot())
+                .multiply(pairState.getShareLotPerFuture())
+                .setScale(2, RoundingMode.HALF_UP);
         BigDecimal shareValuePerFuture = pairState.getShareAsk()
                 .multiply(pairState.getShareLot())
                 .multiply(pairState.getShareLotPerFuture())
                 .setScale(2, RoundingMode.HALF_UP);
         BigDecimal marketProfitFactorToExpire = pairState.getFutureBid()
                 .divide(shareValuePerFuture, 9, RoundingMode.HALF_UP)
+                .subtract(BigDecimal.ONE)
+                .multiply(expMultiplier)
+                .setScale(4, RoundingMode.HALF_UP);
+        BigDecimal marketProfitFactorToExpireWithDividend = pairState.getFutureBid()
+                .divide(shareValuePerFutureWithDividend, 9, RoundingMode.HALF_UP)
                 .subtract(BigDecimal.ONE)
                 .multiply(expMultiplier)
                 .setScale(4, RoundingMode.HALF_UP);
@@ -264,7 +297,8 @@ public class OrderBookMonitor {
                 pairState.getFutureBid(),
                 marketProfitFactorToExpire,
                 daysToExpiration,
-                null, null, null, null,
+                pairState.getDividend(), null, null,
+                marketProfitFactorToExpireWithDividend,
                 pairState.getFutureAsk(),
                 limitProfitFactorToExpire,
                 marketProfitValueToExpire,
