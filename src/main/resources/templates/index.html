@@ -131,10 +131,11 @@
         <th>Market APR To Expire With Dividend</th>
         <th>Future Ask</th>
         <th>Limit APR To Expire</th>
+        <th>Limit APR To Expire With Dividend<</th>
         <th>Market Profit Value To Expire</th>
         <th>Enter Fee</th>
-        <th>Market Profit Value To Expire With Fee</th>
-        <th>Limit Profit Value To Expire With Fee</th>
+        <th>Market Profit Value To Expire With Dividend After Fee</th>
+        <th>Limit Profit Value To Expire With Dividend After Fee</th>
         <th>Market APR To Expire With Fee</th>
         <th>Limit APR To Expire With Fee</th>
 
@@ -160,9 +161,10 @@
         <td th:text="${row.dividend}"></td>
         <td th:text="${row.dividendCalcGross}"></td>
         <td th:text="${row.dividendCalcNet}"></td>
-        <td th:text="${row.profitFactorWithDividend}"></td>
+        <td th:text="${row.marketProfitFactorWithDividend}"></td>
         <td th:text="${row.futureAsk}"></td>
         <td th:text="${row.limitProfitFactorToExpire}"></td>
+        <td th:text="${row.limitProfitFactorToExpireWithDividend}"></td>
         <td th:text="${row.marketProfitValueToExpire}"></td>
         <td th:text="${row.enterFee}"></td>
         <td th:text="${row.marketProfitValueToExpireWithFee}"></td>

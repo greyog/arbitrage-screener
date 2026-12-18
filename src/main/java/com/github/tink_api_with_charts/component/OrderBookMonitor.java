@@ -253,33 +253,45 @@ public class OrderBookMonitor {
                 .subtract(BigDecimal.ONE)
                 .multiply(expMultiplier)
                 .setScale(4, RoundingMode.HALF_UP);
+        BigDecimal limitProfitFactorToExpireWithDividend = pairState.getFutureAsk()
+                .divide(shareValuePerFutureWithDividend, 9, RoundingMode.HALF_UP)
+                .subtract(BigDecimal.ONE)
+                .multiply(expMultiplier)
+                .setScale(4, RoundingMode.HALF_UP);
 
         BigDecimal enterShareFee = pairState.getShareTicker().equals("T") ? BigDecimal.ZERO
                 : shareValuePerFuture.multiply(SHARE_FEE_FRAC);
         BigDecimal enterFutureFee = pairState.getFutureAsk().multiply(FUTURE_FEE_FRAC);
         BigDecimal enterFee = enterShareFee.add(enterFutureFee);
         BigDecimal marketProfitValueToExpire = pairState.getFutureBid()
-                .subtract(shareValuePerFuture);
+//                .subtract(shareValuePerFuture);
+                .subtract(shareValuePerFutureWithDividend);
         BigDecimal marketProfitValueToExpireWithFee = pairState.getFutureBid()
-                .subtract(shareValuePerFuture)
+//                .subtract(shareValuePerFuture)
+                .subtract(shareValuePerFutureWithDividend)
                 .subtract(enterFee)
                 .subtract(enterShareFee); // на экспирацию фьюч сгорает, сделка (и комиссия) происходит с акцией
         BigDecimal limitProfitValueToExpireWithFee = pairState.getFutureAsk()
-                .subtract(shareValuePerFuture)
+//                .subtract(shareValuePerFuture)
+                .subtract(shareValuePerFutureWithDividend)
                 .subtract(enterFee)
                 .subtract(enterShareFee); // на экспирацию фьюч сгорает, сделка (и комиссия) происходит с акцией
         BigDecimal marketAprToExpireWithFee = pairState.getFutureBid()
-                .subtract(shareValuePerFuture)
+//                .subtract(shareValuePerFuture)
+                .subtract(shareValuePerFutureWithDividend)
                 .subtract(enterFee)
                 .subtract(enterShareFee) // на экспирацию фьюч сгорает, сделка (и комиссия) происходит с акцией
-                .divide(shareValuePerFuture, 9, RoundingMode.HALF_UP)
+//                .divide(shareValuePerFuture, 9, RoundingMode.HALF_UP)
+                .divide(shareValuePerFutureWithDividend, 9, RoundingMode.HALF_UP)
                 .multiply(expMultiplier)
                 .setScale(4, RoundingMode.HALF_UP);
         BigDecimal limitAprToExpireWithFee = pairState.getFutureAsk()
-                .subtract(shareValuePerFuture)
+//                .subtract(shareValuePerFuture)
+                .subtract(shareValuePerFutureWithDividend)
                 .subtract(enterFee)
                 .subtract(enterShareFee) // на экспирацию фьюч сгорает, сделка (и комиссия) происходит с акцией
-                .divide(shareValuePerFuture, 9, RoundingMode.HALF_UP)
+//                .divide(shareValuePerFuture, 9, RoundingMode.HALF_UP)
+                .divide(shareValuePerFutureWithDividend, 9, RoundingMode.HALF_UP)
                 .multiply(expMultiplier)
                 .setScale(4, RoundingMode.HALF_UP);
 
@@ -301,6 +313,7 @@ public class OrderBookMonitor {
                 marketProfitFactorToExpireWithDividend,
                 pairState.getFutureAsk(),
                 limitProfitFactorToExpire,
+                limitProfitFactorToExpireWithDividend,
                 marketProfitValueToExpire,
                 enterFee,
                 marketProfitValueToExpireWithFee,
