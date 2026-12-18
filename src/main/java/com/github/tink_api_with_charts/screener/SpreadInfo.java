@@ -27,5 +27,6 @@ public record SpreadInfo (
         BigDecimal marketProfitValueToExpireWithFee,
         BigDecimal limitProfitValueToExpireWithFee,
 
-        BigDecimal marketAprToExpireWithFee, BigDecimal limitAprToExpireWithFee) {
+        BigDecimal marketAprToExpireWithFee,
+        BigDecimal limitAprToExpireWithFee) {
 }

@@ -26,7 +26,9 @@ import java.math.RoundingMode;
 import java.time.Instant;
 import java.time.LocalTime;
 import java.time.ZoneId;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -66,7 +68,7 @@ public class OrderBookMonitor {
      * Ключ: UID инструмента (акции или фьючерса)
      * Значение: имя пары
      */
-    private final Map<String, String> uidToPairName = new ConcurrentHashMap<>();
+    private final Map<String, List<String>> uidToPairNames = new ConcurrentHashMap<>(); // todo
     private final Set<String> futureUids = new HashSet<>();
     private final Set<String> shareUids = new HashSet<>();
 
@@ -112,8 +114,12 @@ public class OrderBookMonitor {
             shareUids.add(share.getUid());
 
             // Маппим UID на имя пары
-            uidToPairName.put(share.getUid(), pair);
-            uidToPairName.put(future.getUid(), pair);
+            List<String> pairsWithShare = uidToPairNames.getOrDefault(share.getUid(), new ArrayList<>());
+            pairsWithShare.add(pair);
+            uidToPairNames.put(share.getUid(), pairsWithShare);
+            List<String> pairsWithFuture = uidToPairNames.getOrDefault(future.getUid(), new ArrayList<>());
+            pairsWithFuture.add(pair);
+            uidToPairNames.put(future.getUid(), pairsWithFuture);
 
             // Добавляем инструменты в подписку
             instruments.add(new Instrument(share.getUid(), 10, OrderBookType.ORDERBOOK_TYPE_ALL));
@@ -144,29 +150,30 @@ public class OrderBookMonitor {
         long bestAskVolume = bestAsk.getQuantity();
 
         String instrumentUid = orderBook.getInstrumentUid();
-        String pairName = uidToPairName.get(instrumentUid);
+        List<String> pairNames = uidToPairNames.get(instrumentUid);
 
-        if (pairName == null) {
-            log.warn("Получен стакан для неизвестного инструмента: {}", instrumentUid);
-            return;
-        }
+        pairNames.forEach(pairName -> {
+            if (pairName == null) {
+                log.warn("Получен стакан для неизвестного инструмента: {}", instrumentUid);
+                return;
+            }
 
-        PairState state = pairStates.get(pairName);
-        if (state == null) {
-            log.warn("Не найдено состояние для пары: {}", pairName);
-            return;
-        }
+            PairState state = pairStates.get(pairName);
+            if (state == null) {
+                log.warn("Не найдено состояние для пары: {}", pairName);
+                return;
+            }
 
-        boolean updated = false;
-        if (futureUids.contains(instrumentUid)) {
-            updated = state.update(InstrumentType.INSTRUMENT_TYPE_FUTURES, bestBidPrice, bestAskPrice, bestBidVolume, bestAskVolume);
-        } else {
-            updated = state.update(InstrumentType.INSTRUMENT_TYPE_SHARE, bestBidPrice, bestAskPrice, bestBidVolume, bestAskVolume);
-        }
+            boolean updated = false;
+            if (futureUids.contains(instrumentUid)) {
+                updated = state.update(InstrumentType.INSTRUMENT_TYPE_FUTURES, bestBidPrice, bestAskPrice, bestBidVolume, bestAskVolume);
+            } else {
+                updated = state.update(InstrumentType.INSTRUMENT_TYPE_SHARE, bestBidPrice, bestAskPrice, bestBidVolume, bestAskVolume);
+            }
 
-        // Проверяем, есть ли данные по обоим инструментам пары
-        if (updated && state.hasBothInstruments()) {
-            // Сохраняем спред в БД
+            // Проверяем, есть ли данные по обоим инструментам пары
+            if (updated && state.hasBothInstruments()) {
+                // Сохраняем спред в БД
 //            spreadHistoryService.saveSpreadData(
 //                    pairName,
 //                    state.getShareBid(),
@@ -176,15 +183,17 @@ public class OrderBookMonitor {
 //                    futureLot
 //            );
 
-            // Логируем спред
-            SpreadInfo spreadInfo = computeSpread(state);
-            sseService.broadcastRowUpdate(spreadInfo);
-            pairSpreadInfo.put(pairName, spreadInfo);
-            if (spreadInfo != null && spreadInfo.marketProfitFactorToExpire() != null
-                && spreadInfo.marketProfitFactorToExpire().compareTo(THRESHOLD_PROFIT) > 0) {
+                // Логируем спред
+                SpreadInfo spreadInfo = computeSpread(state);
+                sseService.broadcastRowUpdate(spreadInfo);
+                pairSpreadInfo.put(pairName, spreadInfo);
+                if (spreadInfo != null && spreadInfo.marketProfitFactorToExpire() != null
+                    && spreadInfo.marketProfitFactorToExpire().compareTo(THRESHOLD_PROFIT) > 0) {
 //                log.info("{}", spreadInfo);
+                }
             }
-        }
+        });
+
     }
 
     private SpreadInfo computeSpread(PairState pairState) {
@@ -212,7 +221,8 @@ public class OrderBookMonitor {
                 .multiply(expMultiplier)
                 .setScale(4, RoundingMode.HALF_UP);
 
-        BigDecimal enterShareFee = shareValuePerFuture.multiply(SHARE_FEE_FRAC);
+        BigDecimal enterShareFee = pairState.getShareTicker().equals("T") ? BigDecimal.ZERO
+                : shareValuePerFuture.multiply(SHARE_FEE_FRAC);
         BigDecimal enterFutureFee = pairState.getFutureAsk().multiply(FUTURE_FEE_FRAC);
         BigDecimal enterFee = enterShareFee.add(enterFutureFee);
         BigDecimal marketProfitValueToExpire = pairState.getFutureBid()
